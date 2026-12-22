@@ -1,0 +1,12 @@
+const H=require('/home/claude/sais/site/js/harmonia.js');let f=0;const ok=(c,m)=>{if(!c){f++;console.log('FALHA',m)}};
+const n=t=>H.acordes(t).map(a=>a.texto).join(' ');
+for(const [t,e] of [["G – D – Em – C","G D Em C"],["G-D/F#-Em7-C9","G D/F# Em7 C9"],["| A | Bm7 | D4 | E7(4) |","A Bm7 D4 E7(4)"],["Intro: F#m7(b5) B7 Em7 (2x)","F#m7(b5) B7 Em7"],["C7M Am7 Dm7 G7/9","C7M Am7 Dm7 G7/9"],["Bb F/A Gm Ebadd9","Bb F/A Gm Ebadd9"],["Gsus4 G Csus2","Gsus4 G Csus2"],["Refrão","" ],["Ponte e Coda","" ],["C#m-A-E-B","C#m A E B"]]) ok(n(t)===e,t+' => '+n(t));
+for(const [t,e] of [["G D Em C","G"],["C G Am F","C"],["Am F C G","Am"],["Bm G D A","Bm"],["D A Bm G","D"],["E B C#m A","E"],["F Bb C Dm","F"],["Am Dm E7 Am","Am"],["Bb F Gm Eb","Bb"],["G C G D G","G"]]) ok(H.nomeTom(H.tom(H.acordes(t)))===e,t+' tom '+H.nomeTom(H.tom(H.acordes(t))));
+for(const [t,s,e] of [["G – D/F# – Em – C (2x)",2,"A – E/G# – F#m – D (2x)"],["G D Em C",-2,"F C Dm Bb"],["C G Am F",3,"Eb Bb Cm Ab"],["Bb F Gm Eb",2,"C G Am F"],["Intro: Em7 C9",1,"Intro: Fm7 Db9"]]) ok(H.transpor(t,s)===e,t+' '+s+' => '+H.transpor(t,s));
+const c=(s)=>H.notasDo(H.acordes(s)[0]).map(p=>H.escrever(p,true)).join(' ');
+for(const [s,e] of [["G","G B D"],["Em7","E G B D"],["C7M","C E G B"],["C9","C E G D"],["Cm7(b5)","C Eb Gb Bb"],["Dsus4","D G A"],["Bdim","B D F"],["G7","G B D F"],["D4","D G A"],["A6","A Db E Gb"],["G7/9","G B D F A"],["Bdim7","B D F Ab"]]) ok(c(s)===e,s+' notas '+c(s));
+let t=H.acordes("G D Em C G/B Am7 D7 G"),v=H.vozes(t),mov=0;v.forEach((x,i)=>{const p=x.notas.map(y=>y.midi%12),pc=H.notasDo(t[i]);ok(p.every(k=>pc.includes(k)),'nota fora '+x.acorde);ok(x.notas[0].midi>x.notas[1].midi&&x.notas[1].midi>x.notas[2].midi,'cruzou');if(i)mov=Math.max(mov,...x.notas.map((y,k)=>Math.abs(y.midi-v[i-1].notas[k].midi)))});ok(mov<=5,'salto '+mov);
+// todos os acordes comuns em todos os tons têm abertura
+for(const r of ["C","C#","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"])for(const q of ["","m","7","m7","7M","sus4","9","dim","m7(b5)","6","aug"]){const z=H.vozes(H.acordes(r+q));ok(z.length===1&&z[0].notas.length===3,'sem voz '+r+q)}
+console.log(v.map(x=>x.acorde+': '+x.notas.map(y=>y.nota).join('-')+' /'+x.baixo.nota+x.baixo.midi).join('\n'));console.log(H.vozes(H.acordes("Cm Fm Bb Eb")).map(x=>x.notas.map(y=>y.nota).join('-')).join(' | '));
+console.log('campo G',H.campo({pc:7}),'graus',t.map(a=>H.grau(a,{pc:7})).join(' '));console.log('falhas',f);
