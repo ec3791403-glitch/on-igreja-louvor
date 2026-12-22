@@ -2,20 +2,13 @@
 
 As músicas continuam no mesmo Supabase. **Não precisa rodar SQL nenhum** (os do zip antigo já foram usados).
 
-## 1. Publicar
-1. Entre em dash.cloudflare.com > **Workers e Pages** > **Criar** > aba **Pages** > **Fazer upload de arquivos** (Direct Upload).
-2. Nome do projeto: `banda-sais` (o endereço fica banda-sais.pages.dev, se estiver livre).
-3. Arraste o arquivo **banda-sais.zip**, sem abrir, e clique em **Implantar**. O site já funciona; falta só a IA.
+## Publicar (ligado ao GitHub: atualiza sozinho a cada envio)
+Cloudflare > Workers e Pages > projeto > Configurações da build: predefinição **Nenhum**, comando **vazio**, diretório de saída **publico**.
+Para a IA: Configurações > Ligações > Adicionar > **Workers AI**, nome **AI**. Depois, Implantações > Repetir implantação.
+Para conferir: `/api/maestro` tem que mostrar `{"ligada":true}`.
 
-## 2. Ligar a inteligência artificial (uma vez só)
-1. No projeto: **Configurações** > **Ligações** (Bindings) > **Adicionar** > **Workers AI**.
-2. Nome da variável: **AI** (duas letras maiúsculas). Salve.
-3. Volte em **Implantações** > **Criar implantação** e envie o mesmo zip de novo. A ligação só vale a partir de uma implantação nova.
-
-Para conferir: abra `/api/maestro` no endereço do site. Tem que aparecer `{"ligada":true}`.
-
-## 3. Atualizar depois
-Mudou algum arquivo? Envie o zip novo em **Criar implantação**. As músicas não são afetadas.
+## Mexer no código
+O site está em `publico/`. O `_worker.js` é montado por `sh montar.sh` a partir de `maestro.worker.js` + `publico/js/harmonia.js`: edite esses dois, não o `_worker.js`. Testes em `testes/`.
 
 ## O que tem em cada arquivo
 - `index.html` — as telas. `css/estilo.css` — a aparência.

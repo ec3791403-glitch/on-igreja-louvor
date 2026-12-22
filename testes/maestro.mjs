@@ -1,4 +1,4 @@
-import w from '/tmp/w.mjs';let f=0;const ok=(c,m)=>{console.log((c?'OK   ':'FALHA ')+m);if(!c)f++};
+import w from './_worker.copia.mjs';let f=0;const ok=(c,m)=>{console.log((c?'OK   ':'FALHA ')+m);if(!c)f++};
 const V=[];const sse=t=>new ReadableStream({start(c){const e=new TextEncoder();const s=t.map(x=>'data: '+JSON.stringify(x)+'\n\n').join('')+'data: [DONE]\n\n';const b=e.encode(s);for(let i=0;i<b.length;i+=9)c.enqueue(b.slice(i,i+9));c.close()}});
 let modo='ok';const AI={async run(m,o){V.push([m,o]);if(modo==='cota')throw Error('4006: you have used up your daily free allocation of 10,000 neurons');if(modo==='caiu'&&m.includes('gpt'))throw Error('boom');if(modo==='vazio'&&m.includes('gpt'))return sse([{choices:[{delta:{reasoning_content:'hmm'}}]}]);if(m.includes('gemma'))return sse([{response:'gemma '},{response:'ação'}]);return sse([{choices:[{delta:{reasoning_content:'pensando'}}]},{choices:[{delta:{content:'Olá, '}}]},{choices:[{delta:{content:'harmonia é união'}}]}])}};
 const env={AI,ASSETS:{fetch:()=>new Response('site')}};let ip=0;

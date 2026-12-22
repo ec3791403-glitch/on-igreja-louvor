@@ -5,7 +5,7 @@ def ok(c,m): f[0 if c else 1]+=1; print(('OK   ' if c else 'FALHA ')+m)
 async def nova(b,w,h,pular=True,**k):
     c=await b.new_context(viewport={'width':w,'height':h},**k)
     if pular: await c.add_init_script("sessionStorage.setItem('sais_abertura','1')")
-    await c.route('**/lib/supabase.js',lambda r:r.fulfill(path='/tmp/falso.js',content_type='text/javascript'))
+    await c.route('**/lib/supabase.js',lambda r:r.fulfill(path=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'banco-falso.js'),content_type='text/javascript'))
     p=await c.new_page(); p.er=[]; p.on('pageerror',lambda e:p.er.append(str(e))); p.on('dialog',lambda d:asyncio.ensure_future(d.accept())); await p.goto('http://127.0.0.1:8123/'); return p
 async def main():
     async with async_playwright() as pw:

@@ -1,4 +1,4 @@
-const H=require('/home/claude/sais/site/js/harmonia.js');let f=0;const ok=(c,m)=>{if(!c){f++;console.log('FALHA',m)}};
+const H=require('../publico/js/harmonia.js');let f=0;const ok=(c,m)=>{if(!c){f++;console.log('FALHA',m)}};
 const n=t=>H.acordes(t).map(a=>a.texto).join(' ');
 for(const [t,e] of [["G – D – Em – C","G D Em C"],["G-D/F#-Em7-C9","G D/F# Em7 C9"],["| A | Bm7 | D4 | E7(4) |","A Bm7 D4 E7(4)"],["Intro: F#m7(b5) B7 Em7 (2x)","F#m7(b5) B7 Em7"],["C7M Am7 Dm7 G7/9","C7M Am7 Dm7 G7/9"],["Bb F/A Gm Ebadd9","Bb F/A Gm Ebadd9"],["Gsus4 G Csus2","Gsus4 G Csus2"],["Refrão","" ],["Ponte e Coda","" ],["C#m-A-E-B","C#m A E B"]]) ok(n(t)===e,t+' => '+n(t));
 for(const [t,e] of [["G D Em C","G"],["C G Am F","C"],["Am F C G","Am"],["Bm G D A","Bm"],["D A Bm G","D"],["E B C#m A","E"],["F Bb C Dm","F"],["Am Dm E7 Am","Am"],["Bb F Gm Eb","Bb"],["G C G D G","G"]]) ok(H.nomeTom(H.tom(H.acordes(t)))===e,t+' tom '+H.nomeTom(H.tom(H.acordes(t))));
