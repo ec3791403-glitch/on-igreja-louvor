@@ -7,15 +7,24 @@ Cloudflare > Workers e Pages > projeto > Configurações da build: predefiniçã
 Para a IA: Configurações > Ligações > Adicionar > **Workers AI**, nome **AI**. Depois, Implantações > Repetir implantação.
 Para conferir: `/api/maestro` tem que mostrar `{"ligada":true}`.
 
+## Gravações dos ensaios (precisa ligar uma vez)
+1. Cloudflare > Armazenamento e bancos de dados > **D1** > criar um banco chamado `banda-sais`.
+2. No projeto: Configurações > Ligações > Adicionar > **D1**, nome **DB**, escolhendo esse banco. As tabelas nascem sozinhas.
+3. Recomendado: em Variáveis, criar **SENHA_ENSAIO** (tipo Texto). Com ela, só ouve, grava e apaga quem souber a senha.
+4. Implantações > Repetir implantação.
+
+Grava até 30 minutos por vez; áudio enviado vai até 20 MB. O espaço dá para mais ou menos 10 horas de gravação; quando enche, o site avisa.
+
 ## Mexer no código
-O site está em `publico/`. O `_worker.js` é montado por `sh montar.sh` a partir de `maestro.worker.js` + `publico/js/harmonia.js`: edite esses dois, não o `_worker.js`. Testes em `testes/`.
+O site está em `publico/`. O `_worker.js` é montado por `sh montar.sh` a partir de `maestro.worker.js` + `ensaios.worker.js` + `publico/js/harmonia.js`: edite esses três, não o `_worker.js`. Testes em `testes/`.
 
 ## O que tem em cada arquivo
 - `index.html` — as telas. `css/estilo.css` — a aparência.
 - `js/abertura.js` — o nome se formando. `js/app.js` — o site de sempre (funções do banco iguais às originais).
 - `js/sal.js` — os grãos de sal (títulos, quadradinhos, duna).
 - `js/vozes.js` — mapa, tom, minha voz, som. `js/harmonia.js` — as contas de música. `js/maestro.js` — a janela da IA.
-- `_worker.js` — a IA no servidor. `_routes.json` — diz ao Cloudflare que só `/api/` usa o servidor.
+- `js/ensaios.js` — gravar, salvar e ouvir os ensaios.
+- `_worker.js` — a IA e as gravações no servidor. `_routes.json` — diz ao Cloudflare que só `/api/` usa o servidor.
 - `lib/` e `fontes/` — biblioteca do Supabase e letras, agora dentro do site.
 
 ## Bom saber

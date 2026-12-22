@@ -140,6 +140,7 @@ async function conversar(req, env) {
   return json({ erro: cota ? "cota" : "falhou" }, cota ? 429 : 502);
 }
 
+//__ENSAIOS__
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
@@ -148,6 +149,7 @@ export default {
       if (req.method === "POST") return conversar(req, env);
       return json({ erro: "metodo" }, 405);
     }
+    if (u.pathname === "/api/ensaios" || u.pathname.startsWith("/api/ensaios/")) return ensaios(req, env, u);
     return env.ASSETS.fetch(req);
   },
 };

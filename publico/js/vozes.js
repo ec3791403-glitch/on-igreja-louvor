@@ -7,7 +7,7 @@ const tomNaTela = () => tomBase ? Harmonia.nomeTom({ pc: (tomBase.pc + desvio + 
 
 function desenharMapa(s) {
   const a = (s.sections || []).flatMap(x => Harmonia.acordes(x.progression));
-  tomBase = a.length ? Harmonia.tom(a) : null; desvio = guarda.ler("tom_" + s.id, 0); abertas.clear(); parar(); redesenhar();
+  tomBase = a.length ? Harmonia.tom(a) : null; desvio = guarda.ler("tom_" + s.id, 0); abertas.clear(); parar(); redesenhar(); window.mostrarEnsaios?.();
 }
 function redesenhar() {
   const s = currentSong, trechos = s.sections || [], quem = [...cantoresDe(s)], eu = quem.some(q => q[0] === minhaVoz) ? minhaVoz : "";
