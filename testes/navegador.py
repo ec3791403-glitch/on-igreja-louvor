@@ -4,16 +4,16 @@ f=[0,0]
 def ok(c,m): f[0 if c else 1]+=1; print(('OK   ' if c else 'FALHA ')+m)
 async def nova(b,w,h,pular=True,**k):
     c=await b.new_context(viewport={'width':w,'height':h},**k)
-    if pular: await c.add_init_script("sessionStorage.setItem('sais_abertura','1')")
+    if pular: await c.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.getElementById('pularAbertura').click())")
     await c.route('**/lib/supabase.js',lambda r:r.fulfill(path=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'banco-falso.js'),content_type='text/javascript'))
     p=await c.new_page(); p.er=[]; p.on('pageerror',lambda e:p.er.append(str(e))); p.on('dialog',lambda d:asyncio.ensure_future(d.accept())); await p.goto('http://127.0.0.1:8123/'); return p
 async def main():
     async with async_playwright() as pw:
         b=await pw.chromium.launch(args=['--autoplay-policy=no-user-gesture-required'])
         p=await nova(b,1280,800,False)
-        for i,t in enumerate([700,600,700,900]): await p.wait_for_timeout(t); await p.screenshot(path=f'/tmp/a{i}.jpg',type='jpeg',quality=80)
+        for i,t in enumerate([900,900,1000,1700]): await p.wait_for_timeout(t); await p.screenshot(path=f'/tmp/a{i}.jpg',type='jpeg',quality=80)
         await p.wait_for_timeout(5000); ok(not await p.evaluate("document.documentElement.classList.contains('abrindo')"),'abertura termina sozinha')
-        await p.reload(); await p.wait_for_timeout(400); ok(not await p.evaluate("document.documentElement.classList.contains('abrindo')"),'só uma vez por visita')
+        await p.reload(); await p.wait_for_timeout(500); ok(await p.evaluate("document.documentElement.classList.contains('abrindo')"),'atualizou a página: a abertura toca de novo'); await p.click('#pularAbertura'); await p.wait_for_timeout(900)
         await p.click('#brandIcon'); await p.wait_for_timeout(300); ok(await p.evaluate("document.documentElement.classList.contains('abrindo')"),'tocar no símbolo mostra de novo'); await p.click('#pularAbertura'); await p.wait_for_timeout(900); ok(not await p.evaluate("document.documentElement.classList.contains('abrindo')"),'Pular funciona')
         await p.screenshot(path='/tmp/casa.jpg',type='jpeg',quality=85,full_page=True)
         ok(await p.locator('.songcard').count()==4,'4 músicas na lista'); ok(await p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#8ccbee' and await p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()")=='#0c2231','cores antigas do banco viram as novas')
@@ -38,7 +38,7 @@ async def main():
         await p.click('#settingsBtn'); await p.screenshot(path='/tmp/painel.jpg',type='jpeg',quality=80); await p.fill('#heroTitleInput','Nosso som'); await p.evaluate("colorAccent.value='#7a1f3d'"); await p.click('#saveThemeBtn'); await p.wait_for_timeout(200); ok(await p.evaluate("LOG.at(-1)[2].hero_title")=='Nosso som' and await p.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sobre').trim()")=='#f7f9f5','painel salva; cor escura ganha texto claro')
         await p.click('#adminBackBtn'); await p.click('#aboutBtn'); await p.screenshot(path='/tmp/sobre.jpg',type='jpeg',quality=80,full_page=True); ok(not p.er,'sem erro na página '+str(p.er[:2]))
         # celular
-        c=await nova(b,390,844,False,device_scale_factor=2,has_touch=True,is_mobile=True); await c.wait_for_timeout(3000); await c.screenshot(path='/tmp/ca.jpg',type='jpeg',quality=80); await c.wait_for_timeout(5000); await c.screenshot(path='/tmp/c1.jpg',type='jpeg',quality=80)
+        c=await nova(b,390,844,False,device_scale_factor=2,has_touch=True,is_mobile=True); await c.wait_for_timeout(4600); await c.screenshot(path='/tmp/ca.jpg',type='jpeg',quality=80); await c.wait_for_timeout(5000); await c.screenshot(path='/tmp/c1.jpg',type='jpeg',quality=80)
         await c.click('[data-song=m1]'); await c.click('[data-vozes="0"]'); await c.wait_for_timeout(1900); await c.screenshot(path='/tmp/c2.jpg',type='jpeg',quality=80,full_page=True); await c.evaluate('scrollTo(0,0)')
         ok(await c.evaluate("document.documentElement.scrollWidth<=innerWidth"),'celular não rola para o lado'); await c.click('#perguntarMapa'); await c.wait_for_timeout(400); await c.screenshot(path='/tmp/c3.jpg',type='jpeg',quality=80); ok(not c.er,'celular sem erro '+str(c.er[:2]))
         await b.close(); print(f)
