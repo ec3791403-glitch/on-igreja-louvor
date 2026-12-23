@@ -22,12 +22,11 @@ async def main():
         await p.click('[data-song=m1]'); ok(await p.inner_text('.tomgrande')=='G','tom provável G')
         await p.click('[data-tom="1"]'); await p.click('[data-tom="1"]'); ok(await p.inner_text('.tomgrande')=='A' and 'A – E/G# – F#m7 – D9' in await p.inner_text('#trecho0'),'transpor +2: '+await p.inner_text('#trecho0 .progression'))
         ok(await p.evaluate("LOG.length")==0,'transpor não mexe no banco'); await p.click('[data-tom="0"]')
-        await p.click('[data-eu=sofia]'); ok(await p.locator('.mapsection.meu').count()==4,'minha voz: destaca os 4 trechos da Sofia... '+str(await p.locator('.mapsection.meu').count()))
         await p.click('[data-vozes="2"]'); await p.click('[data-tocar="2"]'); await p.wait_for_timeout(500); ok(await p.locator('.soando').count()==4,'toca e acende o acorde'); await p.locator('#trecho2').scroll_into_view_if_needed(); await p.screenshot(path='/tmp/mapa.jpg',type='jpeg',quality=85,full_page=True); await p.click('[data-parar]'); ok(await p.locator('.soando').count()==0,'parar')
         await p.click('#perguntarMapa'); await p.click('#maestroIdeias button >> nth=0'); await p.wait_for_timeout(2500); await p.screenshot(path='/tmp/maestro.jpg',type='jpeg',quality=85)
         t=await p.inner_text('#maestroConversa'); ok('Sofia sozinha' in t and '<img' in t and await p.locator('#maestroConversa img').count()==0,'Maestro responde e o texto nunca vira código')
         s=json.load(open('/tmp/pedido.json'))['messages'][0]['content']; ok('Luz da Manhã' in s and 'Tom provável pelos acordes: G' in s and 'Casa de Pedra' in s,'a IA recebe o mapa aberto, as contas e a biblioteca')
-        await p.click('#maestroFechar'); await p.click('[data-eu=sofia]')
+        await p.click('#maestroFechar')
         # interno: criar, editar, excluir, painel, sobre
         await p.click('#editSongBtn'); await p.fill('#editTitle','Luz da Manhã 2'); await p.screenshot(path='/tmp/editor.jpg',type='jpeg',quality=80); await p.click('#saveSongBtn'); await p.wait_for_timeout(300)
         l=await p.evaluate("LOG.at(-1)"); ok(l[1]=='update' and l[2]['title']=='Luz da Manhã 2' and l[2]['sections'][2]['singers'][0]=={'name':'Sofia','top':True} and l[2]['sections'][0]['progression']=='G – D/F# – Em7 – C9','editar salva igual ao original')

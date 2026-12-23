@@ -26,11 +26,10 @@ async def main():
         g=await p.locator('.deixa strong').all_inner_texts()
         ok(g==['Stefane começa','Todos entram','Agora só Stefane e João Vítor','Arthur entra','Sofia e Stefane entram','Sofia e Stefane continuam','João Vítor entra','Sem voz marcada','Todos entram'],'as frases dizem quem entra')
         ok('Cantando: Stefane, João Vítor e Arthur' in t[3],'"Arthur entra" se junta a quem já cantava'); ok('Sofia e Stefane param' in t[6] or 'Stefane e Sofia param' in t[6],'diz quem para')
-        ok(await p.locator('.linha:not(.numeros)').count()==5,'mapa com 4 pessoas + Todos'); ok('.entra' and await p.locator('#trecho3 .deixa.entra').count()==1,'entrada em destaque')
-        await p.click('[data-ir="3"]'); await p.wait_for_timeout(1200); fx=await p.inner_text('#faixaAgora'); ok('Agora' in fx and 'Arthur' in fx and 'Stefane entra' in fx,'faixa do topo: '+fx.replace('\n',' ')); await p.screenshot(path='/tmp/n4.png')
+        ok(await p.locator('#mapaGrade, .grade, [data-eu]').count()==0,'sem o quadro Quem canta quando'); ok(await p.locator('#trecho3 .deixa.entra').count()==1,'entrada em destaque')
+        await p.evaluate("trecho3.scrollIntoView()"); await p.wait_for_timeout(1200); fx=await p.inner_text('#faixaAgora'); ok('Agora' in fx and 'Arthur' in fx and 'Stefane entra' in fx,'faixa do topo: '+fx.replace('\n',' ')); await p.screenshot(path='/tmp/n4.png')
         await p.click('#faixaAgora button'); await p.wait_for_timeout(1200); ok('continuam' in await p.inner_text('#faixaAgora'),'tocar em Depois vai para o próximo trecho')
         await p.evaluate("scrollTo(0,0)"); await p.wait_for_timeout(500); ok(not await p.is_visible('#faixaAgora'),'no alto da página a faixa some')
-        await p.click('[data-eu="joao vitor"]'); await p.wait_for_timeout(200); g=await p.locator('.deixa strong').all_inner_texts(); ok(g[2]=='Agora só você e Stefane' and g[6]=='Você entra','com o seu nome escolhido: '+g[2]+' / '+g[6]); ok(await p.locator('.mapsection.meu').count()==5,'destaca os trechos da pessoa, inclusive Todos: '+str(await p.locator('.mapsection.meu').count()))
         await p.evaluate("trecho6.scrollIntoView()"); await p.wait_for_timeout(500); await p.screenshot(path='/tmp/n5.png')
         ok(await p.evaluate("document.documentElement.scrollWidth<=innerWidth"),'não rola para o lado'); ok(await p.evaluate("LOG.length")==0,'nada é gravado no banco')
         # trocar o aviso à mão
