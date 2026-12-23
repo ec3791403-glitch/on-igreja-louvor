@@ -31,6 +31,7 @@ async def main():
         # interno: criar, editar, excluir, painel, sobre
         await p.click('#editSongBtn'); await p.fill('#editTitle','Luz da Manhã 2'); await p.screenshot(path='/tmp/editor.jpg',type='jpeg',quality=80); await p.click('#saveSongBtn'); await p.wait_for_timeout(300)
         l=await p.evaluate("LOG.at(-1)"); ok(l[1]=='update' and l[2]['title']=='Luz da Manhã 2' and l[2]['sections'][2]['singers'][0]=={'name':'Sofia','top':True} and l[2]['sections'][0]['progression']=='G – D/F# – Em7 – C9','editar salva igual ao original')
+        ok(await p.inner_text('#songTitle')=='Luz da Manhã 2' and await p.is_visible('#songView'),'depois de editar continua na música'); await p.click('#backBtn')
         await p.click('#createSongBtn'); await p.fill('#editTitle','Nova'); await p.fill('[data-lyrics="0"]','la'); await p.fill('[data-singers="0"]','Davi, Dudu'); await p.check('[data-top="0"]'); await p.click('#addSectionBtn'); await p.click('#saveSongBtn'); await p.wait_for_timeout(300)
         l=await p.evaluate("LOG.at(-1)"); ok(l[1]=='insert' and l[2]['sections'][0]['singers']==[{'name':'Davi','top':True},{'name':'Dudu','top':True}] and await p.locator('.songcard').count()==5,'criar mapa')
         await p.click('.songcard >> nth=0'); await p.click('#deleteSongBtn'); await p.wait_for_timeout(300); ok(await p.locator('.songcard').count()==4 and await p.evaluate("LOG.at(-1)[1]")=='delete','excluir')

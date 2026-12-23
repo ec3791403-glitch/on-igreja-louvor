@@ -23,8 +23,8 @@ function redesenhar() {
     `</div><div class="legenda"><span><i class="cel canta entra fim"></i>entra</span><span><i class="cel canta"></i>continua</span><span><b>↑</b>voz de cima</span></div><p class="dica">${eu ? `Mostrando a parte de ${esc(nomes.get(eu))}. Toque no nome de novo para ver todos.` : "Toque no seu nome para ver só a sua parte. Toque num número da barra para ir até ele."}</p>` : "";
   $("mapSections").style.setProperty("--letra", letraTam);
   $("mapSections").innerHTML = trechos.map((t, i) => {
-    const prog = Harmonia.transpor(t.progression || "", desvio, tomBase), ac = Harmonia.acordes(prog), e = entradas[i], meu = eu && cantaNo(entradas, eu, i), aberta = abertas.has(i), f = frase(e, nomes, eu);
-    return `<section class="mapsection${eu ? (meu ? " meu" : " outro") : ""}" id="trecho${i}"><div class="deixa ${f.tipo}"><span class="num">${i + 1}</span><div class="deixatxt"><strong>${esc(f.grande)}</strong>${f.menores.map(m => `<span>${esc(m)}</span>`).join("")}</div>${f.topo ? `<span class="cima"><b>↑↑</b> ${esc(f.topo)}</span>` : ""}</div><div class="miolo">${prog ? `<div class="progression">${esc(prog)}</div>` : ""}<p class="lyrics">${esc(t.lyrics || "")}</p>${ac.length ? `<button type="button" class="linkbtn" data-vozes="${i}" aria-expanded="${aberta}">${aberta ? "Fechar vozes" : "Abrir vozes destes acordes"}</button>${aberta ? painelVozes(ac, i) : ""}` : ""}</div></section>`;
+    const prog = Harmonia.transpor(t.progression || "", desvio, tomBase), ac = Harmonia.acordes(prog), e = entradas[i], meu = eu && cantaNo(entradas, eu, i), aberta = abertas.has(i), f = avisoDoTrecho(t, e, nomes, eu);
+    return `<section class="mapsection${eu ? (meu ? " meu" : " outro") : ""}" id="trecho${i}"><div class="deixa ${f.tipo}"><span class="num">${i + 1}</span><div class="deixatxt">${f.grande ? `<strong>${esc(f.grande)}</strong>` : ""}${f.menores.map(m => `<span>${esc(m)}</span>`).join("")}${f.topo ? `<span class="cima"><b>↑↑</b> ${esc(f.topo)}</span>` : ""}</div><button type="button" class="editartrecho" data-editar="${i}" aria-label="Editar o trecho ${i + 1}">Editar</button></div><div class="miolo">${prog ? `<div class="progression">${esc(prog)}</div>` : ""}<p class="lyrics">${esc(t.lyrics || "")}</p>${ac.length ? `<button type="button" class="linkbtn" data-vozes="${i}" aria-expanded="${aberta}">${aberta ? "Fechar vozes" : "Abrir vozes destes acordes"}</button>${aberta ? painelVozes(ac, i) : ""}` : ""}</div></section>`;
   }).join("") || '<div class="empty">Este mapa ainda não tem trechos cadastrados.</div>';
   ligar(); ultimaFaixa = ""; seguirFaixa();
 }
@@ -35,8 +35,8 @@ function seguirFaixa() {
   if (!currentSong || $("songView").classList.contains("hidden") || !entradas.length || r.top > 40 || r.bottom < linha) { f.classList.remove("aberta"); f.inert = true; return }
   let i = 0; entradas.forEach((_, n) => { if ($("trecho" + n)?.getBoundingClientRect().top <= linha) i = n });
   f.classList.add("aberta"); f.inert = false; const nomes = cantoresDe(currentSong), eu = nomes.has(minhaVoz) && !ehTodos(minhaVoz) ? minhaVoz : "", chave = [currentSong.id, i, eu].join("|"); if (chave === ultimaFaixa) return; ultimaFaixa = chave;
-  const ks = [...entradas[i].canta.keys()], geral = ks.filter(ehTodos), agora = ks.length ? maiuscula(juntar(geral.length ? geral : ks, nomes, eu)) : "Sem voz marcada", d = entradas[i + 1] && frase(entradas[i + 1], nomes, eu);
-  f.innerHTML = `<div><small>Agora</small><strong>${esc(agora)}</strong></div>` + (d ? `<button type="button" class="${d.tipo}"><small>Depois</small><strong>${esc(d.grande)}</strong></button>` : `<div><small>Depois</small><strong>Fim</strong></div>`);
+  const ks = [...entradas[i].canta.keys()], geral = ks.filter(ehTodos), agora = ks.length ? maiuscula(juntar(geral.length ? geral : ks, nomes, eu)) : "Sem voz marcada", d = entradas[i + 1] && avisoDoTrecho(currentSong.sections[i + 1], entradas[i + 1], nomes, eu);
+  f.innerHTML = `<div><small>Agora</small><strong>${esc(agora)}</strong></div>` + (d ? `<button type="button" class="${d.tipo}"><small>Depois</small><strong>${esc(d.grande || d.automatico)}</strong></button>` : `<div><small>Depois</small><strong>Fim</strong></div>`);
   const b = f.querySelector("button"); if (b) b.onclick = () => $("trecho" + (i + 1)).scrollIntoView({ behavior: vaiSuave(), block: "start" });
 }
 const marcarFaixa = () => { if (!marcada) { marcada = true; requestAnimationFrame(seguirFaixa) } };
@@ -57,7 +57,7 @@ function ligar() {
   cada("[data-tocar]", d => tocar(v(+d.tocar), [0, 1, 2, 3], +d.tocar));
   cada("[data-linha]", d => { const [i, k] = d.linha.split(",").map(Number); tocar(v(i), [k], i) });
   cada("[data-acorde]", d => { const [i, k] = d.acorde.split(",").map(Number); tocar([v(i)[k]], [0, 1, 2, 3], i, k) });
-  cada("[data-parar]", parar); $("perguntarMapa").onclick = () => abrirMaestro();
+  cada("[data-parar]", parar); cada("[data-editar]", d => openEditor(currentSong, +d.editar)); $("perguntarMapa").onclick = () => abrirMaestro();
 }
 
 // ---------- som: um órgão simples feito na hora (sem arquivo de áudio)

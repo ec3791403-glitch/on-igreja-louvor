@@ -67,4 +67,9 @@ function frase(e, nomes, eu) {
   const cima = ks.filter(k => e.canta.get(k).topo), topo = !cima.length ? "" : cima.length === ks.length ? "voz de cima" : `${J(cima)} na voz de cima`;
   return { tipo, grande, menores, topo };
 }
-if (typeof module !== "undefined") module.exports = { lerNomes, lerEntradas, cantoresDe, frase, semAcento };
+/* O aviso de cada trecho pode ser escrito à mão (campos "aviso" e "apoio" do trecho). Vazio = automático; "-" = não mostrar. */
+function avisoDoTrecho(t, e, nomes, eu) {
+  const f = frase(e, nomes, eu), a = String(t.aviso || "").trim(), b = String(t.apoio || "").trim();
+  return { ...f, automatico: f.grande, grande: a === "-" ? "" : a || f.grande, menores: b === "-" ? [] : b ? [b] : a ? [] : f.menores };
+}
+if (typeof module !== "undefined") module.exports = { lerNomes, lerEntradas, cantoresDe, frase, avisoDoTrecho, semAcento };
