@@ -38,13 +38,6 @@ function lerEntradas(s) {
   });
 }
 
-// Linhas do mapa: uma por pessoa; "Todos" fica por último
-const linhasDoMapa = s => [...cantoresDe(s)].sort((a, b) => ehTodos(a[0]) - ehTodos(b[0]));
-// Está cantando no trecho i? ("Todos" acende todo mundo)
-const cantaNo = (e, k, i) => !!e[i] && (e[i].canta.has(k) || (e[i].todos && !ehTodos(k)));
-// Classes de um quadradinho: canta, entra (começo da barra) e fim (última antes de parar)
-function estadoCelula(e, k, i) { if (!cantaNo(e, k, i)) return ""; return "canta" + (!cantaNo(e, k, i - 1) || e[i].entram.includes(k) ? " entra" : "") + (cantaNo(e, k, i + 1) && !e[i + 1].entram.includes(k) ? "" : " fim") }
-
 // ---------- frases curtas para a tela
 function juntar(ks, nomes, eu) {
   const l = [...ks].sort((a, b) => (b === eu) - (a === eu)).map(k => k === eu ? "você" : nomes.get(k) || k);

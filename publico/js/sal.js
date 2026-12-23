@@ -15,18 +15,18 @@ const onda = (x, a) => { const p = x / 78 + a; return .5 * Math.sin(p + .55 * Ma
 function dunaDeSal(c) {
   const L = c.clientWidth, A = c.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!L || !A) return;
   let D = dunas.get(c); if (!D) { D = { c, x: c.getContext("2d"), t: 0, ultimo: 0, vendo: true }; dunas.set(c, D); new IntersectionObserver(l => { D.vendo = l.at(-1).isIntersecting; if (D.vendo) andar(D) }).observe(c) }
-  c.width = L * d; c.height = A * d; const s = sorte(9), n = Math.min(7000, L * 9); Object.assign(D, { L, A, d, g: [] });
-  for (let i = 0; i < n; i++) { const tras = i < n * .34, q = Math.pow(s(), 2.6), voa = !tras && s() < .05; D.g.push({ x: s() * L, q, tras, voa, f: s() * 6.28, h: 5 + s() * 20, v: voa ? 46 + s() * 40 : 13 + (1 - q) * (1 - q) * (12 + s() * 26), t: (tras ? .8 : .9) + s() * 1.1, a: .5 + s() * .6, azul: tras ? s() < .8 : s() < .22 }) }
+  c.width = L * d; c.height = A * d; const s = sorte(9), n = Math.min(4200, L * 5); Object.assign(D, { L, A, d, g: [] });
+  for (let i = 0; i < n; i++) { const tras = i < n * .34, q = Math.pow(s(), 2.6), voa = !tras && s() < .012; D.g.push({ x: s() * L, q, tras, voa, f: s() * 6.28, h: 3 + s() * 8, v: voa ? 46 + s() * 40 : 13 + (1 - q) * (1 - q) * (12 + s() * 26), t: (tras ? .8 : .9) + s() * 1.1, a: .5 + s() * .6, azul: tras ? s() < .8 : s() < .22 }) }
   D.g.sort((a, b) => a.azul - b.azul); desenharDuna(D); andar(D);
 }
 function desenharDuna(D) {
   const { x, L, A, d, g, t } = D; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, L, A); let cor = null;
   for (const p of g) {
     if (p.azul !== cor) { cor = p.azul; x.fillStyle = cor ? SAL.azul : SAL.off }
-    const a = (p.x + p.v * t) % L, w = p.tras ? a + 130 : a, fase = -(p.tras ? 7 : 12) * t / 78, y0 = p.tras ? A * .34 : A * .52, alt = A * (p.tras ? .3 : .32), h = onda(w, fase), base = y0 - alt * h;
+    const a = (p.x + p.v * t) % L, w = p.tras ? a + 130 : a, fase = -(p.tras ? 7 : 12) * t / 78, y0 = p.tras ? A * .34 : A * .52, alt = A * (p.tras ? .2 : .22), h = onda(w, fase), base = y0 - alt * h;
     // o lado virado para o vento fica mais claro: é o que dá volume
     const luz = .5 + .5 * Math.max(-1, Math.min(1, (onda(w + 5, fase) - h) * 7)), fundo = A - base;
-    let y = base + p.q * fundo, al = p.a * (1 - p.q) ** 1.5 * (.45 + .65 * luz) * (p.tras ? .62 : 1);
+    let y = base + p.q * fundo, al = p.a * (1 - p.q) ** 1.5 * (.45 + .65 * luz) * (p.tras ? .3 : .5);
     if (p.voa) { y = base - Math.abs(Math.sin(t * 1.5 + p.f)) * p.h; al = p.a * .55 }
     const borda = Math.min(1, a / 14, (L - a) / 14); if (al * borda < .02) continue;
     x.globalAlpha = Math.min(1, al * borda); x.fillRect(a, y, p.t, p.t);
@@ -38,7 +38,7 @@ function andar(D) {
   const quadro = agora => {
     if (!D.vendo || !D.c.clientWidth) { D.ligada = false; return }
     requestAnimationFrame(quadro); if (!D.ultimo) D.ultimo = agora; const dt = agora - D.ultimo; if (dt < PASSO - 2) return;
-    D.ultimo = agora; D.t += Math.min(dt, 100) / 1000 * (SAL.calmo ? .4 : 1); desenharDuna(D);
+    D.ultimo = agora; D.t += Math.min(dt, 100) / 1000 * (SAL.calmo ? .25 : .45); desenharDuna(D);
   };
   requestAnimationFrame(quadro);
 }
