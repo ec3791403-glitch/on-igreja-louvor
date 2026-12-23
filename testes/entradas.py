@@ -24,7 +24,7 @@ async def main():
         await p.click('[data-song=r1]'); await p.wait_for_timeout(2600); await p.screenshot(path='/tmp/n3.png')
         t=[' | '.join(x.split('\n')[1:]) for x in await p.locator('.deixa').all_inner_texts()]; [print('     ',i+1,x) for i,x in enumerate(t)]
         g=await p.locator('.deixa strong').all_inner_texts()
-        ok(g==['Stefane começa','Todos entram','Agora só Stefane e João Vítor','Arthur entra','Sofia e Stefane entram','Sofia e Stefane continuam','João Vítor entra','Sem voz marcada','Todos entram'],'as frases dizem quem entra')
+        ok(g==['Stefane começa','Todos entram','Agora só Stefane e João Vítor','Arthur entra','Sofia e Stefane entram','Sofia e Stefane continuam','João Vítor entra','Sem voz marcada','Todos entram'],'as frases dizem quem entra'); x=await p.inner_text('#trecho0 .deixatxt'); ok('voz de cima' not in x and '↓↓' in x and await p.locator('.setas').count()==2,'só as setas, sem o texto voz de cima')
         ok('Cantando: Stefane, João Vítor e Arthur' in t[3],'"Arthur entra" se junta a quem já cantava'); ok('Sofia e Stefane param' in t[6] or 'Stefane e Sofia param' in t[6],'diz quem para')
         ok(await p.locator('#mapaGrade, .grade, [data-eu]').count()==0,'sem o quadro Quem canta quando'); ok(await p.locator('#trecho3 .deixa.entra').count()==1,'entrada em destaque')
         await p.evaluate("trecho3.scrollIntoView()"); await p.wait_for_timeout(1200); fx=await p.inner_text('#faixaAgora'); ok('Agora' in fx and 'Arthur' in fx and 'Stefane entra' in fx,'faixa do topo: '+fx.replace('\n',' ')); await p.screenshot(path='/tmp/n4.png')
