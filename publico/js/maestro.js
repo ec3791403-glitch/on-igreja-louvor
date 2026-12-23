@@ -21,7 +21,7 @@ function escreverRico(d, t) {
     if (linha.trim()) d.append(p);
   }
 }
-const mapaParaIA = s => s && ({ titulo: s.title, descricao: s.description, tomNaTela: tomNaTela(), trechos: (s.sections || []).slice(0, 20).map(t => ({ letra: String(t.lyrics || "").slice(0, 700), acordes: String(t.progression || "").slice(0, 220), cantores: (t.singers || []).map(n => ({ nome: n.name, topo: !!n.top })) })) });
+const mapaParaIA = s => { if (!s) return s; const e = lerEntradas(s), nomes = cantoresDe(s); return { titulo: s.title, descricao: s.description, tomNaTela: tomNaTela(), trechos: (s.sections || []).slice(0, 20).map((t, i) => ({ letra: String(t.lyrics || "").slice(0, 700), acordes: String(t.progression || "").slice(0, 220), cantores: [...e[i].canta].map(([k, v]) => ({ nome: nomes.get(k) || k, topo: v.topo })) })) } };
 async function perguntar(t) {
   t = t.trim(); if (!t || falando) return;
   balao("eu", t); conversa.push({ role: "user", content: t }); $("maestroTexto").value = ""; ajustar(); $("maestroIdeias").innerHTML = "";
